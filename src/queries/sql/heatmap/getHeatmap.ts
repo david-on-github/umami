@@ -726,7 +726,7 @@ function addWeight(counts: Map<number, number>, value: number, weight: number) {
   counts.set(value, (counts.get(value) ?? 0) + weight);
 }
 
-function pickSnapshotViewport(
+export function pickSnapshotViewport(
   points: HeatmapPoint[],
 ): { width: number; height: number; pageW: number; pageH: number } | null {
   const viewportBuckets = new Map<
@@ -735,6 +735,7 @@ function pickSnapshotViewport(
       width: number;
       height: number;
       count: number;
+      maxPageY: number;
       pageWCounts: Map<number, number>;
       pageHCounts: Map<number, number>;
     }
@@ -749,6 +750,7 @@ function pickSnapshotViewport(
         width: p.viewportW,
         height: p.viewportH,
         count: 0,
+        maxPageY: 0,
         pageWCounts: new Map(),
         pageHCounts: new Map(),
       };
@@ -756,6 +758,7 @@ function pickSnapshotViewport(
     }
 
     viewportBucket.count += p.count;
+    viewportBucket.maxPageY = Math.max(viewportBucket.maxPageY, p.pageY);
     addWeight(viewportBucket.pageWCounts, p.pageW, p.count);
     addWeight(viewportBucket.pageHCounts, p.pageH, p.count);
   }
@@ -777,7 +780,8 @@ function pickSnapshotViewport(
     width: bestViewport.width,
     height: bestViewport.height,
     pageW: pickModalValue(bestViewport.pageWCounts),
-    pageH: pickModalValue(bestViewport.pageHCounts),
+    // Use the most common page height, but never cut off the lowest click (upstream 3.5.1).
+    pageH: Math.max(pickModalValue(bestViewport.pageHCounts), Math.ceil(bestViewport.maxPageY)),
   };
 }
 

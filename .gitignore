@@ -58,3 +58,9 @@ docker-compose.override.yml
 
 # api integration test runtime state
 /tests/api/.runtime
+
+# local PR review worktrees
+/.review-pr-*/
+
+# internal notes
+/soc2.md
