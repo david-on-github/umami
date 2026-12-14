@@ -157,4 +157,24 @@ describe('FunnelMaximizeButton', () => {
 
     expect(within(dialog).getAllByText('0.5%').length).toBeGreaterThan(0);
   });
+
+  // The same path on two hostnames is two different steps, so each label names its hostname.
+  test('shows the hostname of steps limited to one, in the funnel and the breakdown', async () => {
+    const steps = funnel([1240, 893, 632]);
+    steps[1].hostname = 'shop.example.com';
+
+    const { user } = render(
+      <FunnelMaximizeButton websiteId="website-1" id="funnel-1" name="Checkout" data={steps} />,
+    );
+
+    await user.click(screen.getByRole('button'));
+
+    const dialog = await screen.findByRole('dialog', { name: 'Checkout' });
+    const table = within(dialog).getByRole('tabpanel');
+
+    // Once beside the step's bar and once in its breakdown column header.
+    expect(within(dialog).getAllByText('Hostname: shop.example.com')).toHaveLength(2);
+    expect(within(table).getAllByText('Hostname: shop.example.com')).toHaveLength(1);
+    expect(within(dialog).getAllByText(/^Hostname:/)).toHaveLength(2);
+  });
 });

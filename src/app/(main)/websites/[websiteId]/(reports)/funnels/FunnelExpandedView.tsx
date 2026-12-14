@@ -193,7 +193,7 @@ function FunnelExpandedView({
       </MetricsBar>
       <Column gap="2">
         {data.map((step, index) => {
-          const { type, value, visitors, previous, dropped, dropoff, remaining } = step;
+          const { type, value, hostname, visitors, previous, dropped, dropoff, remaining } = step;
           const percent = mode === 'first' || index === 0 ? remaining : 1 - dropoff;
 
           return (
@@ -222,7 +222,7 @@ function FunnelExpandedView({
                 </Row>
               )}
               {index > 0 && previous > 0 && <Box />}
-              <FunnelStepLabel index={index} type={type} value={value} />
+              <FunnelStepLabel index={index} type={type} value={value} hostname={hostname} />
               <Row justifyContent="center">
                 <Box
                   height="48px"

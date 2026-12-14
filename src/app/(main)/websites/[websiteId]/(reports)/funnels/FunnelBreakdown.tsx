@@ -72,7 +72,14 @@ export function FunnelBreakdown({
               <DataColumn
                 key={index}
                 id={`step-${index}`}
-                label={<FunnelStepLabel index={index} type={step.type} value={step.value} />}
+                label={
+                  <FunnelStepLabel
+                    index={index}
+                    type={step.type}
+                    value={step.value}
+                    hostname={step.hostname}
+                  />
+                }
               >
                 {(row: any) => {
                   const visitors = row.visitors[index];
